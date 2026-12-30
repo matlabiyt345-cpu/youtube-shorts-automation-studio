@@ -3,20 +3,20 @@ name: Autonomous Multi-Mode YouTube Shorts Pipeline
 on:
   schedule:
     # Default: 23:00 UTC (05:00 AM UTC+6) -> builds daily Shorts before morning publish slots
-    - cron: "0 23 * * *"
+    - cron: "30 6 * * *"
+    - cron: "30 10 * * *"
+    - cron: "30 13 * * *"
+    - cron: "30 15 * * *"
   workflow_dispatch:
     inputs:
       video_type:
         description: "Video Editing Mode"
         type: choice
         required: true
-        default: "gta6_stream_edit"
+        default: "game_exploration"
         options:
           - gta6_stream_edit
           - game_exploration
-          - entertainment_explainer
-          - wildlife_predator
-          - custom_footage_explainer
       count:
         description: "Number of Shorts to produce"
         required: true
