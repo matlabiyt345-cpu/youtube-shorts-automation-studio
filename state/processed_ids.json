@@ -1,11 +1,31 @@
 {
   "source_ids": [
-    "dm_xb1eqxm"
+    "dm_xb1eqxm",
+    "dm_x8wd244",
+    "dm_x839cxf",
+    "dm_x84o2es",
+    "dm_xbbuanm"
   ],
   "uploads": [
     {
       "source_id": "dm_xb1eqxm",
       "youtube_id": "5mqCX21Y3C4"
+    },
+    {
+      "source_id": "dm_x8wd244",
+      "youtube_id": "gsMrgq0AgK0"
+    },
+    {
+      "source_id": "dm_x839cxf",
+      "youtube_id": "rERQYEHsBSo"
+    },
+    {
+      "source_id": "dm_x84o2es",
+      "youtube_id": "rlZHBN7QUNw"
+    },
+    {
+      "source_id": "dm_xbbuanm",
+      "youtube_id": "NxLl4tOga9g"
     }
   ]
 }
