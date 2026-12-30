@@ -1,5 +1,6 @@
 import argparse
 import sys
+
 from agents.analyzer_agent import run_analyzer_agent
 from agents.config import VALID_PUBLISH_MODES, VALID_VIDEO_TYPES, get_upcoming_publish_slots, load_channel_config
 from agents.editor_agent import run_editor_agent
@@ -17,6 +18,9 @@ def main() -> None:
     parser.add_argument("--publish-mode", choices=VALID_PUBLISH_MODES, default=cfg["publish_mode"])
     parser.add_argument("--dry-run", action="store_true", help="Render & QA-check without uploading to YouTube")
     args = parser.parse_args()
+
+    if args.count < 1:
+        parser.error("--count must be 1 or more")
 
     cfg["video_type"] = args.video_type
     cfg["videos_per_day"] = args.count
@@ -45,7 +49,7 @@ def main() -> None:
             if qa.get("approved"):
                 approved_items.append(item)
             else:
-                print(f"[Pipeline] Rejected {item['id']}: {qa.get('issues')}")
+                print(f"[Pipeline] Rejected {item.get('id')}: {qa.get('issues')}")
         except Exception as e:
             print(f"[Pipeline] Error processing {item.get('id')}: {e}")
 
@@ -53,17 +57,23 @@ def main() -> None:
         print("[Pipeline] ERROR: 0 videos passed processing & QA!")
         sys.exit(1)
 
+    if len(slots) < len(approved_items):
+        print(f"[Pipeline] WARNING: only {len(slots)} slots for {len(approved_items)} videos; extra videos will be skipped.")
+
     uploaded = 0
     for idx, (item, slot) in enumerate(zip(approved_items, slots)):
         pub_now = (args.publish_mode == "direct_public") or (args.publish_mode == "first_now_rest_scheduled" and idx == 0)
-        if args.dry_run:
-            print(f"[DryRun] Would upload {item['final_path']} (direct_public={pub_now}, slot={slot})")
+        try:
+            if args.dry_run:
+                print(f"[DryRun] Would upload {item['final_path']} (direct_public={pub_now}, slot={slot})")
+            else:
+                run_publisher_agent(item, publish_at_utc=None if pub_now else slot, publish_now=pub_now)
             uploaded += 1
-        else:
-            run_publisher_agent(item, publish_at_utc=None if pub_now else slot, publish_now=pub_now)
-            uploaded += 1
+        except Exception as e:
+            print(f"[Pipeline] Upload failed {item.get('id')}: {e}")
 
-    print(f"[Pipeline] Completed: {uploaded}/{args.count} Shorts finished!")
+    label = "checked (dry run)" if args.dry_run else "finished"
+    print(f"[Pipeline] Completed: {uploaded}/{args.count} Shorts {label}!")
     if uploaded == 0:
         sys.exit(1)
 
