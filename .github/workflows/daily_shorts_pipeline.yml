@@ -20,7 +20,7 @@ on:
       count:
         description: "Number of Shorts to produce"
         required: true
-        default: "3"
+        default: "4"
       publish_mode:
         description: "Publish Mode (scheduled = use slots | direct_public = publish immediately)"
         type: choice
